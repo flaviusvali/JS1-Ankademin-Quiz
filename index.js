@@ -1,0 +1,230 @@
+const darkModeBtn = document.querySelector("#dark-mode-btn");
+const difficultyButtons = document.querySelectorAll(".difficulty button");
+const homeSection = document.querySelector("#home-section");
+const quizSection = document.querySelector("#quiz-section");
+const questionText = document.querySelector("#question-text");
+const questionCounter = document.querySelector("#question-counter");
+const answerOptions = document.querySelector("#answer-options");
+const feedback = document.querySelector("#feedback");
+const nextBtn = document.querySelector("#next-btn");
+const resultSection = document.querySelector("#result-section");
+const resultScore = document.querySelector("#result-score");
+const resultPercentage = document.querySelector("#result-percentage");
+const resultMessage = document.querySelector("#result-message");
+const answerHistoryContainer = document.querySelector("#answer-history");
+const restartBtn = document.querySelector("#restart-btn");
+
+let selectedQuestions = [];
+let currentQuestionIndex = 0;
+let score = 0;
+let answerHistory = [];
+
+darkModeBtn.addEventListener("click", function () {
+    document.body.classList.toggle("dark-mode");
+});
+
+difficultyButtons.forEach((button) => {
+    button.addEventListener("click", function () {
+        const difficulty = button.dataset.difficulty;
+        const category = button.closest(".quiz-card").dataset.category;
+
+        selectedQuestions = questions.filter((question) => {
+            return question.category === category &&
+                   question.difficulty === difficulty;
+        });
+
+        if (selectedQuestions.length === 0) {
+            return;
+        }
+
+        homeSection.classList.add("hidden");
+        quizSection.classList.remove("hidden");
+
+        currentQuestionIndex = 0;
+        score = 0;
+        answerHistory = [];
+
+        showQuestion();
+    });
+});
+
+function showQuestion() {
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+
+    questionText.textContent = currentQuestion.question;
+
+    questionCounter.textContent = `Fråga ${currentQuestionIndex + 1} av ${selectedQuestions.length}`;
+
+    answerOptions.innerHTML = "";
+    feedback.textContent = "";
+    nextBtn.disabled = true;
+
+    if (currentQuestionIndex === selectedQuestions.length - 1) {
+        nextBtn.textContent = "Se resultat";
+    } else {
+        nextBtn.textContent = "Nästa fråga";
+    }
+
+    if (currentQuestion.type === "multiple") {
+        currentQuestion.options.forEach((option) => {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.value = option;
+
+            label.appendChild(checkbox);
+            label.append(option);
+
+            answerOptions.appendChild(label);
+        });
+
+        const submitButton = document.createElement("button");
+        submitButton.textContent = "Svara";
+
+        submitButton.addEventListener("click", function () {
+            const checkedBoxes = answerOptions.querySelectorAll("input:checked");
+
+            const selectedAnswers = [];
+
+            checkedBoxes.forEach((checkbox) => {
+                selectedAnswers.push(checkbox.value);
+            });
+
+            if (selectedAnswers.length === 0) {
+                feedback.textContent = "Välj minst ett svar!";
+                feedback.style.color = "red";
+                return;
+            }
+
+            checkAnswer(selectedAnswers);
+        });
+
+        answerOptions.appendChild(submitButton);
+
+    } else {
+        currentQuestion.options.forEach((option) => {
+            const button = document.createElement("button");
+            button.textContent = option;
+
+            button.addEventListener("click", function () {
+                checkAnswer(option);
+            });
+
+            answerOptions.appendChild(button);
+        });
+    }
+}
+
+function checkAnswer(selectedAnswer) {
+    const currentQuestion = selectedQuestions[currentQuestionIndex];
+
+    let isCorrect;
+
+    if (currentQuestion.type === "multiple") {
+        isCorrect =
+            selectedAnswer.length === currentQuestion.correctAnswers.length &&
+            selectedAnswer.every((answer) => {
+                return currentQuestion.correctAnswers.includes(answer);
+            });
+    } else {
+        isCorrect = currentQuestion.correctAnswers.includes(selectedAnswer);
+    }
+
+    if (isCorrect) {
+        feedback.textContent = "Rätt svar!";
+        feedback.style.color = "green";
+        score++;
+    } else {
+        feedback.textContent = "Fel svar!";
+        feedback.style.color = "red";
+    }
+
+    answerHistory.push({
+        question: currentQuestion.question,
+        selectedAnswer: selectedAnswer,
+        correctAnswers: currentQuestion.correctAnswers,
+        isCorrect: isCorrect
+    });
+
+    const inputs = answerOptions.querySelectorAll("button, input");
+
+    inputs.forEach((input) => {
+        input.disabled = true;
+    });
+
+    nextBtn.disabled = false;
+}
+
+nextBtn.addEventListener("click", function () {
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex < selectedQuestions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+});
+
+function showResult() {
+    quizSection.classList.add("hidden");
+    resultSection.classList.remove("hidden");
+
+    const percentage = (score / selectedQuestions.length) * 100;
+
+    resultScore.textContent = `${score} av ${selectedQuestions.length} rätt`;
+
+    resultPercentage.textContent = `${Math.round(percentage)}%`;
+
+    if (percentage < 50) {
+        resultMessage.textContent = "Underkänt";
+        resultMessage.style.color = "red";
+    } else if (percentage <= 75) {
+        resultMessage.textContent = "Bra";
+        resultMessage.style.color = "orange";
+    } else {
+        resultMessage.textContent = "Riktigt bra jobbat!";
+        resultMessage.style.color = "green";
+    }
+
+    showAnswerHistory();
+}
+
+function showAnswerHistory() {
+    answerHistoryContainer.innerHTML = "";
+
+    answerHistory.forEach((answer, index) => {
+        const div = document.createElement("div");
+        div.classList.add("answer-card");
+
+        if (answer.isCorrect) {
+            div.classList.add("correct");
+        } else {
+            div.classList.add("incorrect");
+        }
+
+        const title = document.createElement("h4");
+        title.textContent = `Fråga ${index + 1}: ${answer.isCorrect ? "Rätt ✓" : "Fel ✗"}`;
+
+        const question = document.createElement("p");
+        question.textContent = answer.question;
+
+        const userAnswer = document.createElement("p");
+        userAnswer.textContent = `Ditt svar: ${answer.selectedAnswer}`;
+
+        const correctAnswer = document.createElement("p");
+        correctAnswer.textContent = `Rätt svar: ${answer.correctAnswers.join(", ")}`;
+
+        div.appendChild(title);
+        div.appendChild(question);
+        div.appendChild(userAnswer);
+        div.appendChild(correctAnswer);
+
+        answerHistoryContainer.appendChild(div);
+    });
+}
+
+restartBtn.addEventListener("click", function () {
+    resultSection.classList.add("hidden");
+    homeSection.classList.remove("hidden");
+});
