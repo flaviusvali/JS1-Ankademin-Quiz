@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="sv">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ankademin Quiz</title>
     <link rel="stylesheet" href="style.css">
-    <script src="question.js" defer></script>
+    <script src="matte.js" defer></script>
+    <script src="flagor.js" defer></script>
     <script src="index.js" defer></script>
 </head>
+
 <body>
 
     <header>
@@ -20,12 +23,13 @@
 
     <main id="home-section">
         <h2>Välj vilket quiz du vill spela</h2>
-        <p>Välj en kategori och utmana dina kunskaper!</p>
+
 
         <div class="quiz-container">
 
             <div class="quiz-card" data-category="flags">
-                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=7gn1JUOaj7KZ&format=png&color=000000" alt="">
+                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=7gn1JUOaj7KZ&format=png&color=000000"
+                    alt="">
 
                 <h3>Flaggor</h3>
                 <p>Testa dina kunskaper om världens flaggor.</p>
@@ -39,7 +43,8 @@
             </div>
 
             <div class="quiz-card" data-category="math">
-                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=o6ALL4Jiq7Uo&format=png&color=000000" alt="">
+                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=o6ALL4Jiq7Uo&format=png&color=000000"
+                    alt="">
 
                 <h3>Matte</h3>
                 <p>Utmana dina matematiska kunskaper.</p>
@@ -53,7 +58,8 @@
             </div>
 
             <div class="quiz-card" data-category="mixed">
-                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=yhAhvid7sdbc&format=png&color=000000" alt="">
+                <img class="quiz-icon" src="https://img.icons8.com/?size=100&id=yhAhvid7sdbc&format=png&color=000000"
+                    alt="">
 
                 <h3>Blandat</h3>
                 <p>Testa dina kunskaper inom olika ämnen.</p>
@@ -74,6 +80,7 @@
         <h2 id="quiz-title"></h2>
         <p id="question-counter"></p>
         <h3 id="question-text"></h3>
+        <img id="question-image" class="hidden" alt="">
 
         <div id="answer-options"></div>
 
@@ -87,6 +94,7 @@
         <p id="result-score"></p>
         <p id="result-percentage"></p>
         <p id="result-message"></p>
+        <p id="high-score"></p>
         <h3>Dina svar</h3>
         <div id="answer-history">
 
@@ -95,4 +103,5 @@
     </section>
 
 </body>
+
 </html>

@@ -1,19 +1,29 @@
+const questions = [...mathQuestions, ...flagsQuestions];
+
 const darkModeBtn = document.querySelector("#dark-mode-btn");
-const difficultyButtons = document.querySelectorAll(".difficulty button");
+
 const homeSection = document.querySelector("#home-section");
+const difficultyButtons = document.querySelectorAll(".difficulty button");
+
 const quizSection = document.querySelector("#quiz-section");
-const questionText = document.querySelector("#question-text");
+const quizTitle = document.querySelector("#quiz-title");
 const questionCounter = document.querySelector("#question-counter");
+const questionText = document.querySelector("#question-text");
+const questionImage = document.querySelector("#question-image");
 const answerOptions = document.querySelector("#answer-options");
 const feedback = document.querySelector("#feedback");
 const nextBtn = document.querySelector("#next-btn");
+
 const resultSection = document.querySelector("#result-section");
 const resultScore = document.querySelector("#result-score");
 const resultPercentage = document.querySelector("#result-percentage");
 const resultMessage = document.querySelector("#result-message");
+const highScoreText = document.querySelector("#high-score");
 const answerHistoryContainer = document.querySelector("#answer-history");
 const restartBtn = document.querySelector("#restart-btn");
 
+let currentCategory = "";
+let currentDifficulty = "";
 let selectedQuestions = [];
 let currentQuestionIndex = 0;
 let score = 0;
@@ -27,11 +37,67 @@ difficultyButtons.forEach((button) => {
     button.addEventListener("click", function () {
         const difficulty = button.dataset.difficulty;
         const category = button.closest(".quiz-card").dataset.category;
+        currentCategory = category;
+        currentDifficulty = difficulty;
 
-        selectedQuestions = questions.filter((question) => {
-            return question.category === category &&
-                   question.difficulty === difficulty;
-        });
+        const categoryNames = {
+            flags: "Flaggor",
+            math: "Matte",
+            mixed: "Blandat"
+        };
+
+        const difficultyNames = {
+            easy: "Lätt",
+            medium: "Medel",
+            hard: "Svårt",
+            mixed: "Alla frågetyper"
+        };
+
+        quizTitle.textContent = `${categoryNames[category]} – ${difficultyNames[difficulty]}`;
+
+        if (category === "mixed") {
+            if (difficulty === "mixed") {
+                const easy = questions.filter((question) => {
+                    return question.difficulty === "easy";
+                });
+
+                const medium = questions.filter((question) => {
+                    return question.difficulty === "medium";
+                });
+
+                const hard = questions.filter((question) => {
+                    return question.difficulty === "hard";
+                });
+
+                selectedQuestions = [
+                    ...shuffleQuestions(easy).slice(0, 4),
+                    ...shuffleQuestions(medium).slice(0, 4),
+                    ...shuffleQuestions(hard).slice(0, 4)
+                ];
+
+            } else {
+                const math = mathQuestions.filter((question) => {
+                    return question.difficulty === difficulty;
+                });
+
+                const flags = flagsQuestions.filter((question) => {
+                    return question.difficulty === difficulty;
+                });
+
+                selectedQuestions = [
+                    ...shuffleQuestions(math).slice(0, 6),
+                    ...shuffleQuestions(flags).slice(0, 6)
+                ];
+            }
+
+        } else {
+            selectedQuestions = questions.filter((question) => {
+                return question.category === category &&
+                    question.difficulty === difficulty;
+            });
+        }
+
+        selectedQuestions = shuffleQuestions(selectedQuestions);
 
         if (selectedQuestions.length === 0) {
             return;
@@ -52,6 +118,13 @@ function showQuestion() {
     const currentQuestion = selectedQuestions[currentQuestionIndex];
 
     questionText.textContent = currentQuestion.question;
+    if (currentQuestion.image) {
+        questionImage.src = currentQuestion.image;
+        questionImage.alt = "Flagga att identifiera";
+        questionImage.classList.remove("hidden");
+    } else {
+        questionImage.classList.add("hidden");
+    }
 
     questionCounter.textContent = `Fråga ${currentQuestionIndex + 1} av ${selectedQuestions.length}`;
 
@@ -188,6 +261,7 @@ function showResult() {
     }
 
     showAnswerHistory();
+    saveHighScore();
 }
 
 function showAnswerHistory() {
@@ -228,3 +302,31 @@ restartBtn.addEventListener("click", function () {
     resultSection.classList.add("hidden");
     homeSection.classList.remove("hidden");
 });
+
+function shuffleQuestions(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+
+        const temp = shuffled[i];
+        shuffled[i] = shuffled[randomIndex];
+        shuffled[randomIndex] = temp;
+    }
+
+    return shuffled;
+}
+
+function saveHighScore() {
+    const key = `highScore-${currentCategory}-${currentDifficulty}`;
+    let highScore = Number(localStorage.getItem(key));
+
+    if (score > highScore) {
+        localStorage.setItem(key, score);
+        highScore = score;
+
+        highScoreText.textContent = `Nytt rekord: ${highScore} av 12 rätt!`;
+    } else {
+        highScoreText.textContent = `High score: ${highScore} av 12 rätt`;
+    }
+}

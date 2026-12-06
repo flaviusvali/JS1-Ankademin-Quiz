@@ -1,4 +1,4 @@
-const questions = [
+const mathQuestions = [
     {
         category: "math",
         difficulty: "easy",
@@ -195,12 +195,12 @@ const questions = [
     },
     //svår
     {
-    category: "math",
-    difficulty: "hard",
-    type: "multiple",
-    question: "Vilka tal är jämna?",
-    options: ["4", "7", "12", "15"],
-    correctAnswers: ["4", "12"]
+        category: "math",
+        difficulty: "hard",
+        type: "multiple",
+        question: "Vilka tal är jämna?",
+        options: ["4", "7", "12", "15"],
+        correctAnswers: ["4", "12"]
     },
     {
         category: "math",
@@ -211,12 +211,12 @@ const questions = [
         correctAnswers: ["9", "12", "21"]
     },
     {
-    category: "math",
-    difficulty: "hard",
-    type: "multiple",
-    question: "Vilka tal är primtal?",
-    options: ["7", "9", "13", "15"],
-    correctAnswers: ["7", "13"]
+        category: "math",
+        difficulty: "hard",
+        type: "multiple",
+        question: "Vilka tal är primtal?",
+        options: ["7", "9", "13", "15"],
+        correctAnswers: ["7", "13"]
     },
     {
         category: "math",
