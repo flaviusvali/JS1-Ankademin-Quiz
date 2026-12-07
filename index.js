@@ -313,7 +313,19 @@ function shuffleQuestions(array) {
         shuffled[i] = shuffled[randomIndex];
         shuffled[randomIndex] = temp;
     }
+    /*
+    En annan lösning som jag kunde ha använt är en while-loop
+    let currentIndex = shuffled.length;
 
+    while (currentIndex > 0) {
+        const randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+
+        [shuffled[currentIndex], shuffled[randomIndex]] = [
+            shuffled[randomIndex], shuffled[currentIndex]
+        ];
+    }
+    */
     return shuffled;
 }
 
